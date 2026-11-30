@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArkSystems | Calculadora de Watts Reales</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    .result-card {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .history-item {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .total-banner {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #042f2e;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      margin: 14px 0;
+      font-weight: 800;
+    }
+    .total-banner span {
+      font-size: 1.9rem;
+      display: block;
+    }
+    .demo-pill {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--primary);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+    }
+    .demo-pill:hover {
+      background: rgba(245, 158, 11, 0.22);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">⚡ Ark<span>Systems</span></a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Inicio</a>
+        <a href="soporte.html" class="nav-link">Validación & Cotizar</a>
+        <a href="calculadora.html" class="nav-link active">Calculadora Watts</a>
+        <a href="garantia.html" class="nav-link">Verificar Garantía</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="badge-auth">Herramienta de Dimensionamiento Solar</div>
+    <h1>Watts <span>Reales</span></h1>
+    <p>Calcula el consumo real diario (Wh/día) de tus electrodomésticos para dimensionar correctamente tu inversor y banco de baterías.</p>
+  </div>
+
+  <div class="container">
+    <div class="grid-2" style="align-items: start;">
+      
+      <!-- COLUMNA IZQUIERDA: FORMULARIO DE CÁLCULO -->
+      <div>
+        <div class="card">
+          <div class="step-title">
+            <span class="step-num">1</span>
+            Datos del Electrodoméstico
+          </div>
+
+          <div class="form-group">
+            <label>🔧 ¿Qué dato aparece en la etiqueta?</label>
+            <select id="inputType" onchange="renderInputs()">
+              <option value="watts">Watts (W) + horas de uso</option>
+              <option value="amps">Amperaje (A) y Voltaje (V)</option>
+              <option value="kwh_mes">kWh por MES</option>
+              <option value="kwh_anio">kWh por AÑO</option>
+              <option value="kwh_dia">kWh por 24 horas</option>
+            </select>
+          </div>
+
+          <div id="dynamicInputs"></div>
+
+          <div class="form-group">
+            <label>🏷️ Nombre del equipo</label>
+            <input type="text" id="equipoName" placeholder="Ej: Nevera, TV, Aire Inverter, Router..." />
+          </div>
+
+          <button type="button" class="btn btn-primary" style="width: 100%;" onclick="calcularConsumo()">
+            🔍 Calcular y Sumar a mi Lista
+          </button>
+
+          <div class="grid-2" style="margin-top: 12px;">
+            <div class="demo-pill" onclick="cargarDemoRefrigerador()">❄️ Demo: Nevera (150 kWh/año)</div>
+            <div class="demo-pill" onclick="cargarDemoLaptop()">💻 Demo: Laptop (20V 3.25A)</div>
+          </div>
+        </div>
+
+        <div id="resultadosArea"></div>
+      </div>
+
+      <!-- COLUMNA DERECHA: LISTA ACUMULADA -->
+      <div class="card">
+        <div class="step-title">
+          <span class="step-num">2</span>
+          Lista Acumulada de Cargas
+        </div>
+
+        <div id="historyList">
+          <p style="text-align: center; color: var(--muted); font-size: 0.9rem;">Aún no has agregado equipos a la lista.</p>
+        </div>
+
+        <div class="total-banner">
+          🔋 CONSUMO TOTAL DIARIO
+          <span id="totalWh">0 Wh/día</span>
+          <small id="totalKwh">0.00 kWh/día</small>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button type="button" class="btn-whatsapp" onclick="enviarACotizarInversor()">
+            ⚡ Cotizar Inversor con este Consumo
+          </button>
+          <button type="button" class="btn btn-outline" style="width: 100%;" onclick="generarYCompartirImagen()">
+            🖼️ Descargar / Compartir Resumen en Imagen
+          </button>
+          <button type="button" class="btn btn-outline" style="width: 100%; border-color: var(--danger); color: #fca5a5;" onclick="purgarHistorial()">
+            🗑️ Limpiar Lista
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="shareImageContainer" style="position: fixed; left: -9999px; top: -9999px; width: 500px;"></div>
+
+  <footer>
+    <p>© 2026 <strong>ArkSystems</strong> — Calculadora de Dimensionamiento Energético.</p>
+  </footer>
+
+  <script>
+    const inputTypeMap = {
+      watts: `
+        <div class="form-group">
+          <label>⚡ Potencia (Watts)</label>
+          <input type="number" id="watts" placeholder="Ej: 150" step="any">
+        </div>
+        <div class="form-group">
+          <label>⏱️ Horas de uso por día</label>
+          <input type="number" id="horasUso" placeholder="Ej: 8" value="8" step="any">
+        </div>
+      `,
+      amps: `
+        <div class="form-group">
+          <label>🔌 Amperaje (Amperios)</label>
+          <input type="number" id="amperaje" placeholder="Ej: 3.25" step="any">
+        </div>
+        <div class="form-group">
+          <label>⚡ Voltaje (Voltios)</label>
+          <input type="number" id="voltaje" placeholder="Ej: 110 o 220" step="any">
+        </div>
+        <div class="form-group">
+          <label>⏱️ Horas de uso por día</label>
+          <input type="number" id="horasUsoAmps" placeholder="Ej: 8" value="8" step="any">
+        </div>
+      `,
+      kwh_mes: `
+        <div class="form-group">
+          <label>📅 kWh por MES</label>
+          <input type="number" id="kwhMes" placeholder="Ej: 90" step="any">
+        </div>
+      `,
+      kwh_anio: `
+        <div class="form-group">
+          <label>📆 kWh por AÑO</label>
+          <input type="number" id="kwhAnio" placeholder="Ej: 150" step="any">
+        </div>
+      `,
+      kwh_dia: `
+        <div class="form-group">
+          <label>📆 kWh por 24 horas</label>
+          <input type="number" id="kwhDia" placeholder="Ej: 1.23" step="any">
+        </div>
+      `
+    };
+
+    function renderInputs() {
+      const type = document.getElementById('inputType').value;
+      document.getElementById('dynamicInputs').innerHTML = inputTypeMap[type] || '';
+    }
+
+    let historial = [];
+
+    function cargarHistorial() {
+      const guardado = localStorage.getItem('ark_wattsReales_historial');
+      historial = guardado ? JSON.parse(guardado) : [];
+      actualizarUIHistorial();
+    }
+
+    function guardarHistorial() {
+      localStorage.setItem('ark_wattsReales_historial', JSON.stringify(historial));
+      actualizarUIHistorial();
+    }
+
+    function agregarAlHistorial(equipo, whDia, potenciaContinua) {
+      historial.unshift({
+        id: Date.now(),
+        equipo,
+        whDia: Math.round(whDia),
+        potenciaW: Math.round(potenciaContinua),
+        fecha: new Date().toLocaleDateString()
+      });
+      guardarHistorial();
+    }
+
+    function eliminarItem(id) {
+      historial = historial.filter(i => i.id !== id);
+      guardarHistorial();
+    }
+
+    function purgarHistorial() {
+      if (historial.length === 0) return;
+      if (confirm("¿Borrar todos los equipos de la lista?")) {
+        historial = [];
+        guardarHistorial();
+      }
+    }
+
+    function calcularTotalWh() {
+      return historial.reduce((total, item) => total + item.whDia, 0);
+    }
+
+    function actualizarUIHistorial() {
+      const container = document.getElementById('historyList');
+      const total = calcularTotalWh();
+      document.getElementById('totalWh').innerText = `${total} Wh/día`;
+      document.getElementById('totalKwh').innerText = `${(total / 1000).toFixed(2)} kWh/día`;
+
+      if (historial.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: var(--muted); font-size: 0.9rem;">Aún no has agregado equipos a la lista.</p>';
+        return;
+      }
+
+      container.innerHTML = historial.map(item => `
+        <div class="history-item">
+          <div>
+            <strong style="color: var(--primary); font-size: 0.92rem;">${item.equipo}</strong>
+            <div style="font-size: 0.8rem; color: var(--muted);">⚡ ${item.whDia} Wh/día • ${item.potenciaW}W continuos</div>
+          </div>
+          <button type="button" onclick="eliminarItem(${item.id})" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:1.1rem;" title="Quitar">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function calcularConsumo() {
+      const type = document.getElementById('inputType').value;
+      let equipoName = document.getElementById('equipoName').value.trim() || "Equipo sin nombre";
+      let whPorDia = 0;
+      let potenciaContinua = 0;
+      let advertencias = [];
+      let rawValue = "";
+
+      try {
+        switch (type) {
+          case 'watts': {
+            const watts = parseFloat(document.getElementById('watts')?.value);
+            const horas = parseFloat(document.getElementById('horasUso')?.value);
+            if (isNaN(watts) || isNaN(horas)) throw new Error("Completa Watts y horas de uso.");
+            whPorDia = watts * horas;
+            potenciaContinua = watts;
+            rawValue = `${watts}W x ${horas}h`;
+            advertencias.push("⚠️ Los Watts nominales no incluyen picos de arranque de motores.");
+            break;
+          }
+          case 'amps': {
+            const amps = parseFloat(document.getElementById('amperaje')?.value);
+            const volts = parseFloat(document.getElementById('voltaje')?.value);
+            const horas = parseFloat(document.getElementById('horasUsoAmps')?.value);
+            if (isNaN(amps) || isNaN(volts) || isNaN(horas)) throw new Error("Completa amperaje, voltaje y horas.");
+            potenciaContinua = amps * volts;
+            whPorDia = potenciaContinua * horas;
+            rawValue = `${amps}A x ${volts}V = ${potenciaContinua.toFixed(0)}W x ${horas}h`;
+            break;
+          }
+          case 'kwh_mes': {
+            const kwhMes = parseFloat(document.getElementById('kwhMes')?.value);
+            if (isNaN(kwhMes)) throw new Error("Ingresa los kWh por mes.");
+            whPorDia = (kwhMes * 1000) / 30;
+            potenciaContinua = whPorDia / 24;
+            rawValue = `${kwhMes} kWh/mes → ${Math.round(whPorDia)} Wh/día`;
+            break;
+          }
+          case 'kwh_anio': {
+            const kwhAnio = parseFloat(document.getElementById('kwhAnio')?.value);
+            if (isNaN(kwhAnio)) throw new Error("Ingresa los kWh por año.");
+            whPorDia = (kwhAnio * 1000) / 365;
+            potenciaContinua = whPorDia / 24;
+            rawValue = `${kwhAnio} kWh/año → ${Math.round(whPorDia)} Wh/día`;
+            advertencias.push("⚠️ Dato de laboratorio. En clima caluroso puede subir +15%.");
+            break;
+          }
+          case 'kwh_dia': {
+            const kwhDia = parseFloat(document.getElementById('kwhDia')?.value);
+            if (isNaN(kwhDia)) throw new Error("Ingresa los kWh por 24 horas.");
+            whPorDia = kwhDia * 1000;
+            potenciaContinua = whPorDia / 24;
+            rawValue = `${kwhDia} kWh/día → ${Math.round(whPorDia)} Wh/día`;
+            break;
+          }
+        }
+
+        if (whPorDia <= 0) throw new Error("El consumo debe ser mayor a cero.");
+
+        agregarAlHistorial(equipoName, whPorDia, potenciaContinua);
+        mostrarResultados(whPorDia, potenciaContinua, rawValue, advertencias);
+      } catch (err) {
+        document.getElementById('resultadosArea').innerHTML = `<div class="warning-box">❌ ${err.message}</div>`;
+      }
+    }
+
+    function mostrarResultados(whDia, potencia, rawValue, advertencias) {
+      const advHtml = advertencias.map(w => `<div class="warning-box" style="margin-top:8px;">${w}</div>`).join('');
+      document.getElementById('resultadosArea').innerHTML = `
+        <div class="card">
+          <div class="result-card" style="margin-top:0;">
+            <div class="result-item"><span>📐 Cálculo:</span><span>${rawValue}</span></div>
+            <div class="result-item"><span>⚡ Consumo diario:</span><strong style="color:var(--success);">${Math.round(whDia)} Wh/día</strong></div>
+            <div class="result-item"><span>🔋 Potencia continua:</span><span>${potencia.toFixed(1)} W</span></div>
+            <div class="result-item"><span>🚀 Pico arranque (x3):</span><span>${Math.round(potencia * 3)} W</span></div>
+            <div class="result-item" style="border-bottom:none;"><span>🔌 Consumo en Baterías (24V / 48V):</span><span>${(whDia / 24).toFixed(1)} Ah @24V | ${(whDia / 48).toFixed(1)} Ah @48V</span></div>
+          </div>
+          ${advHtml}
+        </div>
+      `;
+    }
+
+    function enviarACotizarInversor() {
+      const total = calcularTotalWh();
+      if (total === 0) {
+        alert("Agrega al menos un equipo a la lista para enviar el consumo al cotizador.");
+        return;
+      }
+      const resumenEquipos = historial.map(i => `${i.equipo} (${i.whDia}Wh)`).join(', ');
+      const texto = `${total} Wh/día (${(total / 1000).toFixed(2)} kWh/día) — Equipos: ${resumenEquipos}`;
+      window.location.href = `soporte.html?servicio=inversor&consumo=${encodeURIComponent(texto)}`;
+    }
+
+    function cargarDemoRefrigerador() {
+      document.getElementById('inputType').value = 'kwh_anio';
+      renderInputs();
+      document.getElementById('kwhAnio').value = 150;
+      document.getElementById('equipoName').value = 'Nevera EcoSun';
+    }
+
+    function cargarDemoLaptop() {
+      document.getElementById('inputType').value = 'amps';
+      renderInputs();
+      document.getElementById('amperaje').value = 3.25;
+      document.getElementById('voltaje').value = 20;
+      document.getElementById('horasUsoAmps').value = 4;
+      document.getElementById('equipoName').value = 'Laptop Trabajo';
+    }
+
+    async function generarYCompartirImagen() {
+      if (historial.length === 0) {
+        alert("Agrega equipos primero para generar la imagen.");
+        return;
+      }
+      const total = calcularTotalWh();
+      const fechaActual = new Date().toLocaleDateString();
+      const itemsHtml = historial.map(item => `
+        <div style="background: rgba(255,255,255,0.07); border-radius: 10px; padding: 10px; margin-bottom: 8px; display:flex; justify-content:space-between;">
+          <div>
+            <div style="color: #f59e0b; font-weight: bold;">${item.equipo}</div>
+            <div style="color: #94a3b8; font-size: 11px;">${item.potenciaW}W continuos</div>
+          </div>
+          <div style="color: #10b981; font-weight: bold;">${item.whDia} Wh/día</div>
+        </div>
+      `).join('');
+
+      const container = document.getElementById('shareImageContainer');
+      container.innerHTML = `
+        <div style="background: linear-gradient(135deg, #0b1120 0%, #131c31 100%); padding: 28px; border-radius: 24px; color: #f8fafc; font-family: sans-serif; border: 2px solid #263554;">
+          <div style="text-align: center; margin-bottom: 18px;">
+            <div style="font-size: 26px; font-weight: 800;">⚡ Ark<span style="color:#f59e0b;">Systems</span></div>
+            <div style="color: #94a3b8; font-size: 13px;">Reporte de Consumo Real (Watts Reales)</div>
+          </div>
+          <div style="background: #10b981; color: #042f2e; border-radius: 16px; padding: 16px; text-align: center; margin-bottom: 18px;">
+            <div style="font-size: 13px; font-weight: 800;">🔋 TOTAL ACUMULADO</div>
+            <div style="font-size: 38px; font-weight: 800;">${total} Wh/día</div>
+            <div style="font-size: 14px; font-weight: 700;">${(total / 1000).toFixed(2)} kWh/día</div>
+          </div>
+          <div>${itemsHtml}</div>
+          <div style="text-align: center; margin-top: 18px; padding-top: 12px; border-top: 1px solid #263554; color: #94a3b8; font-size: 11px;">
+            ArkSystems • +58 412-9792271 • ${fechaActual}
+          </div>
+        </div>
+      `;
+
+      const canvas = await html2canvas(container.firstElementChild, { scale: 2 });
+      const link = document.createElement('a');
+      link.download = `ArkSystems_Consumo_${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      container.innerHTML = '';
+    }
+
+    renderInputs();
+    cargarHistorial();
+  </script>
+</body>
+</html>

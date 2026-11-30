@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArkSystems | Portal de Validación Técnica y Cotizaciones</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .service-grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 620px) {
+      .service-grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .service-option {
+      background: #0f172a;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+    .service-option:hover {
+      border-color: var(--primary);
+      background: var(--card-hover);
+    }
+    .service-option.active {
+      border-color: var(--primary);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .service-option .icon { font-size: 1.4rem; margin-bottom: 4px; display: block; }
+    .service-option h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 3px; }
+    .service-option p { font-size: 0.75rem; color: var(--muted); }
+
+    .modality-card {
+      border: 1px solid var(--border);
+      background: #0b1120;
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .modality-card.selected {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .price-tag {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0;
+    }
+    .calc-box {
+      background: #131c31;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .calc-result {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border-left: 3px solid var(--success);
+      color: #a7f3d0;
+      font-size: 0.84rem;
+      border-radius: 4px;
+    }
+    .notes-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .notes-box h5 { color: var(--accent); font-size: 0.88rem; margin-bottom: 6px; }
+    .notes-box p { font-size: 0.82rem; color: #cbd5e1; margin-bottom: 4px; }
+    .promo-card {
+      background: linear-gradient(135deg, #16223b 0%, #0f172a 100%);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .promo-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">⚡ Ark<span>Systems</span></a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Inicio</a>
+        <a href="soporte.html" class="nav-link active">Validación & Cotizar</a>
+        <a href="calculadora.html" class="nav-link">Calculadora Watts</a>
+        <a href="garantia.html" class="nav-link">Verificar Garantía</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="badge-auth">Ingeniería & Soporte Técnico Autorizado</div>
+    <h1>Portal Técnico <span>ArkSystems</span></h1>
+    <p>Selecciona tu requerimiento para generar tu ficha técnica, revisar materiales necesarios y conectar directo por WhatsApp.</p>
+  </div>
+
+  <div class="container">
+    <form id="arkForm" onsubmit="enviarWhatsApp(event)">
+
+      <!-- PASO 1: SELECCIÓN DE SERVICIO (4 OPCIONES) -->
+      <div class="card">
+        <div class="step-title">
+          <span class="step-num">1</span>
+          ¿Qué servicio necesitas gestionar hoy?
+        </div>
+
+        <div class="service-grid-4">
+          <div class="service-option active" id="opt-bomba" onclick="seleccionarServicio('bomba', this)">
+            <span class="icon">💧</span>
+            <h3>Bomba Roccia</h3>
+            <p>Asesoría ($30) o montaje ($70) + garantía.</p>
+          </div>
+
+          <div class="service-option" id="opt-inversor" onclick="seleccionarServicio('inversor', this)">
+            <span class="icon">⚡</span>
+            <h3>Inversor 3k/6k</h3>
+            <p>Cotización y aval de respaldo solar.</p>
+          </div>
+
+          <div class="service-option" id="opt-cctv" onclick="seleccionarServicio('cctv', this)">
+            <span class="icon">📹</span>
+            <h3>Cámaras CCTV</h3>
+            <p>Instalación domo/bala y materiales.</p>
+          </div>
+
+          <div class="service-option" id="opt-pos" onclick="seleccionarServicio('pos', this)">
+            <span class="icon">💻</span>
+            <h3>App Web POS</h3>
+            <p>Sistema de ventas e inventario.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 2: DATOS DEL CLIENTE Y UBICACIÓN -->
+      <div class="card">
+        <div class="step-title">
+          <span class="step-num">2</span>
+          Datos del Cliente y Ubicación
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="nombre">Nombre y Apellido / Empresa *</label>
+            <input type="text" id="nombre" placeholder="Ej. Carlos Mendoza" required />
+          </div>
+          <div class="form-group">
+            <label for="telefonoCliente">Teléfono WhatsApp *</label>
+            <input type="tel" id="telefonoCliente" placeholder="Ej. 0412-1234567" required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="ubicacion">Ciudad / Sector / Zona *</label>
+            <input type="text" id="ubicacion" placeholder="Ej. Ciudad Bolívar / Vía El Tigre" required />
+          </div>
+          <div class="form-group">
+            <label for="tipoLugar">Tipo de Propiedad *</label>
+            <select id="tipoLugar" onchange="actualizarRecomendacion()">
+              <option value="Vivienda / Residencia">Vivienda / Residencia</option>
+              <option value="Finca / Parcela / Agro">Finca / Parcela / Agro</option>
+              <option value="Comercio / Local / Oficina">Comercio / Local / Oficina</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" id="grupoFactura" style="margin-bottom: 0;">
+          <label for="factura">N° de Factura o Nota de Entrega de Tienda *</label>
+          <input type="text" id="factura" placeholder="Ej. FAC-00458 (Requerido para validación de garantía)" required />
+        </div>
+      </div>
+
+      <!-- =========================================================
+           PASO 3A: BOMBA SOLAR ROCCIA
+           ========================================================= -->
+      <div class="card" id="seccionBomba">
+        <div class="step-title">
+          <span class="step-num">3</span>
+          Modalidad para Bomba de Profundidad Roccia
+        </div>
+
+        <div class="alert-box">
+          <strong>Validación de Garantía (30 días de cobertura técnica):</strong> Verificamos aterramiento, protecciones DC, sensor de pozo seco y voltaje del arreglo solar antes de emitir tu código certificado.
+        </div>
+
+        <label>Selecciona la modalidad de atención:</label>
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <div class="modality-card selected" id="modRemota" onclick="seleccionarModalidad('Remota / Videollamada ($30)')">
+            <strong>📹 Asesoría por Videollamada</strong>
+            <div class="price-tag">$30 USD</div>
+            <p style="font-size: 0.8rem; color: var(--muted);">Supervisión en vivo con tu instalador en sitio + código de garantía.</p>
+          </div>
+
+          <div class="modality-card" id="modPresencial" onclick="seleccionarModalidad('Instalación Presencial ($70 + viáticos si aplica)')">
+            <strong>🛠️ Instalación en Persona</strong>
+            <div class="price-tag">$70 USD</div>
+            <p style="font-size: 0.8rem; color: var(--muted);">Mano de obra en sitio (zonas foráneas pueden requerir viáticos).</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modeloBomba">Modelo o Potencia de la Bomba Roccia</label>
+          <input type="text" id="modeloBomba" placeholder="Ej. Roccia 1HP / 750W / 4 pulgadas" />
+        </div>
+
+        <label>Verificación previa (marca lo que ya tienes listo en sitio):</label>
+        <div class="checkbox-list">
+          <label class="checkbox-item">
+            <input type="checkbox" class="check-bomba" value="Pozo perforado y manguera PEAD lista" onchange="verificarChecklistBomba()" />
+            <span>Pozo perforado y manguera/tubería de descarga lista</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" class="check-bomba" value="Paneles solares y estructura" onchange="verificarChecklistBomba()" />
+            <span>Paneles solares y estructura disponibles</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" class="check-bomba" value="Cable sumergible, guaya inoxidable y breakers DC" onchange="verificarChecklistBomba()" />
+            <span>Cable sumergible, guaya inoxidable y protecciones DC</span>
+          </label>
+        </div>
+
+        <div class="warning-box hidden" id="avisoBombaIncompleta">
+          ⚠️ <strong>Recomendación:</strong> Asegúrate de contar con todos los materiales antes de iniciar la videollamada para aprovechar tu sesión al máximo.
+        </div>
+
+        <!-- LISTA DE COMPRAS BOMBA -->
+        <button type="button" class="shopping-toggle" onclick="togglePanel('panelListaBomba', 'flechaBomba')">
+          <span>🛠️ Ver Lista de Compras y Consumibles — Bomba Sumergible</span>
+          <span id="flechaBomba">▼</span>
+        </button>
+
+        <div class="shopping-panel hidden" id="panelListaBomba">
+          <div class="calc-box">
+            <label for="profundidadPozo" style="margin-bottom: 4px;">📏 Calculadora según profundidad de suspensión (metros):</label>
+            <input type="number" id="profundidadPozo" min="1" max="300" placeholder="Ej. 45" oninput="calcularMetrosPozo()" />
+            <div class="calc-result" id="resultadoMetros">
+              Ingresa los metros de profundidad para calcular manguera PEAD y guaya de acero inoxidable (+3 m de seguridad).
+            </div>
+          </div>
+
+          <div class="shopping-section">
+            <h4>1️⃣ CONEXIONES E HIDRÁULICA (Lado Bomba y Pozo)</h4>
+            <ul>
+              <li>Espiga con rosca macho de 1" en bronce (2 uds) — una para la bomba, otra para salida superior.</li>
+              <li>Abrazaderas de acero inoxidable de 1" tipo T-Bolt o reforzadas (2 a 4 uds).</li>
+              <li>Válvula Check (retención) de 1" en bronce (1 ud).</li>
+              <li>Manguera PEAD de 1" de alta presión (metros según profundidad del pozo).</li>
+              <li>Tapa para pozo profundo de 4" o 4-1/2" (según diámetro de tu camisa).</li>
+              <li>Adaptador macho PVC de 1" (rosca x pegar) + Unión universal PVC de 1" — para salida final en superficie.</li>
+            </ul>
+          </div>
+
+          <div class="shopping-section">
+            <h4>2️⃣ SISTEMA DE SUJECIÓN Y SEGURIDAD</h4>
+            <ul>
+              <li>Guaya de acero inoxidable de 3/16" (profundidad de suspensión + 3 m extra) o cuerda/cabuya de nylon trenzado de 8 mm o 10 mm.</li>
+              <li>Grapas / perros para guaya de 3/16" en acero inoxidable (mínimo 4 a 6 uds).</li>
+            </ul>
+          </div>
+
+          <div class="shopping-section">
+            <h4>3️⃣ CONSUMIBLES Y MATERIAL ELÉCTRICO</h4>
+            <ul>
+              <li>Cinta de teflón industrial / alta densidad de 3/4" o 1" (2 rollos).</li>
+              <li>Sellador de roscas hidráulico (Permatex o similar) (1 tubo pequeño).</li>
+              <li>Tirraps (tirrajes) negros de 30 cm o 40 cm — para fijar cable sumergible y guaya a la manguera cada 1.5 a 2 m.</li>
+              <li>Kit de empalme sumergible / Kit resinador o esparragado termoencogible con pega interna — para empalmar cables.</li>
+            </ul>
+          </div>
+
+          <div class="notes-box">
+            <h5>💡 NOTAS RÁPIDAS</h5>
+            <p>✅ La guaya de acero inoxidable es obligatoria para suspender la bomba; la cabuya de nylon es alternativa económica pero menos duradera <strong>[No recomendada]</strong>.</p>
+            <p>✅ Usa T-Bolt en vez de alambre dulce: más seguro y resistente.</p>
+            <p>✅ Los tirraps van cada 1.5 a 2 metros para que el cable no se tense ni se enrede.</p>
+            <p>✅ El kit de empalme sumergible es indispensable para evitar filtraciones y fallas eléctricas.</p>
+            <p>✅ Mide bien la profundidad antes de comprar manguera y guaya.</p>
+          </div>
+
+          <label class="checkbox-item" style="margin-top: 12px; color: var(--primary); font-weight: 600;">
+            <input type="checkbox" id="checkListaBombaRevisada" />
+            <span>Incluir en mi mensaje que ya revisé la lista de consumibles de bomba</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           PASO 3B: INVERSORES 3KW / 6KW
+           ========================================================= -->
+      <div class="card hidden" id="seccionInversor">
+        <div class="step-title">
+          <span class="step-num">3</span>
+          Especificaciones del Sistema de Respaldo (Inversores)
+        </div>
+
+        <div class="alert-box">
+          <strong>¿No sabes cuántos Watts consumen tus equipos?</strong> Usa nuestra <a href="calculadora.html" target="_blank" style="color: var(--primary); font-weight: 700;">Calculadora de Watts Reales</a> para obtener el consumo diario exacto y pegarlo aquí.
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="capacidadInversor">Capacidad del Inversor *</label>
+            <select id="capacidadInversor">
+              <option value="Inversor 3kW">Inversor 3kW</option>
+              <option value="Inversor 6kW">Inversor 6kW</option>
+              <option value="Sistema en Paralelo (2 o más inversores)">Sistema en Paralelo (2 o más)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bancoBaterias">Banco de Baterías *</label>
+            <select id="bancoBaterias">
+              <option value="Litio LiFePO4 24V">Litio LiFePO4 24V</option>
+              <option value="Litio LiFePO4 48V">Litio LiFePO4 48V</option>
+              <option value="Baterías Gel / Plomo-Ácido">Baterías Gel / Plomo-Ácido</option>
+              <option value="Aún no tengo baterías">Aún no tengo baterías</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="cantidadPaneles">Cantidad y Potencia de Paneles</label>
+            <input type="text" id="cantidadPaneles" placeholder="Ej. 6 paneles de 550W (o Sin paneles)" />
+          </div>
+          <div class="form-group">
+            <label for="tipoTecho">Tipo de Techo / Montaje</label>
+            <select id="tipoTecho">
+              <option value="Acerolit / Zinc / Aluzinc">Acerolit / Zinc / Aluzinc</option>
+              <option value="Platabanda / Losa de concreto">Platabanda / Losa de concreto</option>
+              <option value="Teja / Machihembrado">Teja / Machihembrado</option>
+              <option value="Solo respaldo (sin paneles)">No lleva paneles (Solo red eléctrica)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cargasInversor">Equipos principales a respaldar o resultado de la Calculadora</label>
+          <textarea id="cargasInversor" rows="2" placeholder="Ej. 1 nevera, iluminación, internet, TV, 1 aire inverter 12.000 BTU (Total: 4.200 Wh/día)..."></textarea>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           PASO 3C: CÁMARAS DE SEGURIDAD CCTV
+           ========================================================= -->
+      <div class="card hidden" id="seccionCctv">
+        <div class="step-title">
+          <span class="step-num">3</span>
+          Requerimientos de Cámaras de Seguridad (CCTV)
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="cantidadCamaras">Cantidad y Tipo de Cámaras *</label>
+            <select id="cantidadCamaras">
+              <option value="Kit 4 Cámaras (Domo Interior / Bala Exterior)">Kit 4 Cámaras (Mixto Domo/Bala)</option>
+              <option value="Kit 8 Cámaras (Domo Interior / Bala Exterior)">Kit 8 Cámaras (Mixto Domo/Bala)</option>
+              <option value="Kit 16 Cámaras (Empresarial / Perímetro)">Kit 16 Cámaras (Empresarial)</option>
+              <option value="Cámaras IP / WiFi / Solares puntuales">Cámaras IP / WiFi / Solares puntuales</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="estadoEquiposCctv">¿Ya compraste los equipos?</label>
+            <select id="estadoEquiposCctv">
+              <option value="No, necesito cotización con equipos incluidos">No, necesito cotización completa (Equipos + Instalación)</option>
+              <option value="Ya tengo DVR/Cámaras, necesito materiales e instalación">Ya tengo cámaras/DVR, necesito materiales y mano de obra</option>
+              <option value="Ya tengo todo, solo mano de obra y configuración">Ya tengo todo completo, solo instalación</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="detallesCctv">Detalles del área (Interior/Exterior, distancias aproximadas)</label>
+          <textarea id="detallesCctv" rows="2" placeholder="Ej. 2 cámaras domo en oficina interna y 2 cámaras bala en fachada/estacionamiento, visualización en 2 celulares..."></textarea>
+        </div>
+
+        <!-- LISTA DE EQUIPOS Y CONSUMIBLES CCTV -->
+        <button type="button" class="shopping-toggle" onclick="togglePanel('panelListaCctv', 'flechaCctv')">
+          <span>📹 Ver Lista de Equipos y Consumibles — Instalación CCTV</span>
+          <span id="flechaCctv">▼</span>
+        </button>
+
+        <div class="shopping-panel hidden" id="panelListaCctv">
+          <div class="shopping-section">
+            <h4>1️⃣ EQUIPAMIENTO PRINCIPAL</h4>
+            <ul>
+              <li><strong>Grabador DVR / XVR / NVR:</strong> De 4, 8 o 16 canales según cantidad de cámaras (con salida HDMI/VGA y puerto de red).</li>
+              <li><strong>Disco Duro para Videovigilancia (Especial 24/7):</strong> Capacidad de 1TB, 2TB o 4TB (ej. WD Purple o Seagate SkyHawk; los discos de PC normales fallan rápido).</li>
+              <li><strong>Cámaras Tipo Domo:</strong> Recomendadas para interiores (oficinas, pasillos, techos rasos) por estética y ángulo amplio.</li>
+              <li><strong>Cámaras Tipo Bala (Bullet):</strong> Recomendadas para exteriores/intemperie (protección IP66/IP67 contra lluvia y polvo, mayor alcance infrarrojo/nocturno).</li>
+            </ul>
+          </div>
+
+          <div class="shopping-section">
+            <h4>2️⃣ CABLEADO, ENERGÍA Y CONECTIVIDAD</h4>
+            <ul>
+              <li><strong>Cable UTP (LAN) Cat5e o Cat6:</strong> 100% Cobre (indispensable para evitar pérdida de video o caídas de voltaje en tramos largos; evitar aleación CCA).</li>
+              <li><strong>Video Baluns HD (Transceptores):</strong> 1 par por cada cámara analógica HD.</li>
+              <li><strong>Alimentación Eléctrica:</strong> Fuente centralizada regulada de 12V (5A, 10A o 20A según cantidad de cámaras) o cargadores individuales de 12V 1A/2A.</li>
+              <li><strong>Conectores de Corriente:</strong> Plug macho y hembra de 12V (bornera rápida) por cada cámara.</li>
+              <li><strong>Cajas de Paso Estancas (4"x4"):</strong> Para resguardar los video baluns y conectores de la humedad en exteriores.</li>
+            </ul>
+          </div>
+
+          <div class="shopping-section">
+            <h4>3️⃣ CONSUMIBLES Y ACABADO PROFESIONAL</h4>
+            <ul>
+              <li>Canaletas plásticas adhesivas/atornillables o tubería conduit PVC de 1/2" / 3/4" con curvas y abrazaderas.</li>
+              <li>Tornillos autorroscantes, ramplugs plásticos (1/4" o 3/16"), grapas para cable y tirraps negros/blancos.</li>
+              <li>Cinta aislante 3M, cinta autofundente (para exteriores) y regleta supresora de picos / UPS para proteger el DVR y las cámaras.</li>
+            </ul>
+          </div>
+
+          <label class="checkbox-item" style="margin-top: 10px; color: var(--primary); font-weight: 600;">
+            <input type="checkbox" id="checkListaCctvRevisada" />
+            <span>Incluir en mi mensaje que revisé los materiales requeridos para CCTV</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           PASO 3D: APP WEB DE VENTAS E INVENTARIO (POS)
+           ========================================================= -->
+      <div class="card hidden" id="seccionPos">
+        <div class="step-title">
+          <span class="step-num">3</span>
+          Requerimientos del Sistema Web de Ventas (POS)
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="infraestructuraPos">¿Cuentan con Servidor o PC Principal? *</label>
+            <select id="infraestructuraPos">
+              <option value="No tenemos servidor (Requerimos alojamiento en la Nube / Online)">No, queremos acceso Online en la Nube</option>
+              <option value="Sí, tenemos PC/Servidor local en el negocio">Sí, tenemos PC / Servidor local en el negocio</option>
+              <option value="Necesitamos asesoría para elegir servidor local o nube">No estoy seguro, necesito asesoría</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cantidadPcsPos">¿Cuántas computadoras / cajas usarán el sistema? *</label>
+            <select id="cantidadPcsPos">
+              <option value="1 Caja / 1 Computadora">1 Caja / 1 Computadora</option>
+              <option value="2 a 3 Computadoras / Cajas">2 a 3 Computadoras / Cajas</option>
+              <option value="4 o más Computadoras / Varias sucursales">4 o más Computadoras / Varias sucursales</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="accesoCelularPos">¿Requiere acceso desde Celular / Tablet? *</label>
+            <select id="accesoCelularPos">
+              <option value="Sí, para ver ventas/inventario en tiempo real y facturar">Sí, monitorear ventas e inventario y facturar desde celular</option>
+              <option value="Solo consulta de reportes desde celular">Solo para ver reportes gerenciales desde el celular</option>
+              <option value="No, solo desde las computadoras del local">No, solo uso en PC del local</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="impresoraPos">¿Tiene Impresora Térmica de Tickets (80mm)? *</label>
+            <select id="impresoraPos">
+              <option value="Sí, tengo impresora térmica 80mm">Sí, ya tengo impresora térmica 80mm</option>
+              <option value="Tengo impresora de 58mm / Carta">Tengo impresora de 58mm o impresora normal</option>
+              <option value="No tengo impresora (cotizar o usar comprobante digital)">No tengo impresora aún</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="funcionesPos">Funcionalidades clave que necesita tu negocio:</label>
+          <div class="checkbox-list">
+            <label class="checkbox-item">
+              <input type="checkbox" class="check-pos" value="Multimoneda (Bolívares / Dólares / Tasa BCV)" checked />
+              <span>Control multimoneda (Bs / USD / actualización de tasa)</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" class="check-pos" value="Lector de código de barras e inventario" checked />
+              <span>Lector de código de barras, control de stock mínimo y alertas</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" class="check-pos" value="Cuentas por cobrar / Abonos / Cashea" />
+              <span>Control de créditos, abonos de clientes o pagos por cuotas</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" class="check-pos" value="Roles de usuario (Cajero vs Administrador)" />
+              <span>Permisos por usuario (Cajero, Almacenista, Administrador)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOQUE DE VENTA CRUZADA INTELIGENTE -->
+      <div class="card" id="bloquePromo">
+        <div class="promo-card">
+          <span class="promo-tag">💡 Recomendación ArkSystems</span>
+          <h4 id="promoTitulo">Protege tu inversión y moderniza tu espacio</h4>
+          <p id="promoTexto">Aprovecha tu proyecto energético para integrar monitoreo por cámaras en tu teléfono o automatizar el control de tu negocio.</p>
+          <label class="checkbox-item" style="color: var(--text); font-weight: 600;">
+            <input type="checkbox" id="checkInteresExtra" />
+            <span id="promoCheckLabel">Sí, envíenme también información sobre Cámaras de Seguridad (CCTV)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- BOTÓN DE ENVÍO -->
+      <button type="submit" id="btnSubmit" class="btn-whatsapp">
+        <span>📲 Enviar Ficha Técnica a WhatsApp</span>
+      </button>
+      <p id="notaFotoFactura" style="text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 10px;">
+        Recuerda tener a la mano la <strong>foto de la factura y serial del equipo</strong> para adjuntarla al abrir el chat.
+      </p>
+
+    </form>
+  </div>
+
+  <footer>
+    <p>© 2026 <strong>ArkSystems</strong> — Portal Técnico Autorizado.</p>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script>
+    let servicioActual = "bomba";
+    let modalidadBombaActual = "Remota / Videollamada ($30)";
+
+    function seleccionarServicio(tipo, elemento) {
+      servicioActual = tipo;
+
+      document.querySelectorAll('.service-option').forEach(el => el.classList.remove('active'));
+      if (elemento) elemento.classList.add('active');
+
+      document.getElementById('seccionBomba').classList.toggle('hidden', tipo !== 'bomba');
+      document.getElementById('seccionInversor').classList.toggle('hidden', tipo !== 'inversor');
+      document.getElementById('seccionCctv').classList.toggle('hidden', tipo !== 'cctv');
+      document.getElementById('seccionPos').classList.toggle('hidden', tipo !== 'pos');
+
+      const esGarantiaSolar = (tipo === 'bomba' || tipo === 'inversor');
+      const grupoFactura = document.getElementById('grupoFactura');
+      const inputFactura = document.getElementById('factura');
+      const bloquePromo = document.getElementById('bloquePromo');
+      const notaFoto = document.getElementById('notaFotoFactura');
+
+      if (esGarantiaSolar) {
+        grupoFactura.classList.remove('hidden');
+        inputFactura.setAttribute('required', 'true');
+        bloquePromo.classList.remove('hidden');
+        notaFoto.classList.remove('hidden');
+      } else {
+        grupoFactura.classList.add('hidden');
+        inputFactura.removeAttribute('required');
+        bloquePromo.classList.add('hidden');
+        notaFoto.classList.add('hidden');
+      }
+    }
+
+    function seleccionarModalidad(modalidad) {
+      modalidadBombaActual = modalidad;
+      document.getElementById('modRemota').classList.toggle('selected', modalidad.includes('Remota'));
+      document.getElementById('modPresencial').classList.toggle('selected', modalidad.includes('Presencial'));
+    }
+
+    function verificarChecklistBomba() {
+      const marcados = document.querySelectorAll('.check-bomba:checked').length;
+      const aviso = document.getElementById('avisoBombaIncompleta');
+      aviso.classList.toggle('hidden', !(marcados > 0 && marcados < 3));
+    }
+
+    function togglePanel(panelId, flechaId) {
+      const panel = document.getElementById(panelId);
+      const flecha = document.getElementById(flechaId);
+      const estaOculto = panel.classList.toggle('hidden');
+      flecha.textContent = estaOculto ? '▼' : '▲';
+    }
+
+    function calcularMetrosPozo() {
+      const prof = parseFloat(document.getElementById('profundidadPozo').value);
+      const res = document.getElementById('resultadoMetros');
+      if (!prof || prof <= 0) {
+        res.innerHTML = 'Ingresa los metros de profundidad para calcular manguera PEAD y guaya de acero inoxidable (+3 m de seguridad).';
+        return;
+      }
+      const manguera = prof + 2;
+      const guaya = prof + 3;
+      const tirraps = Math.ceil(prof / 1.5);
+      res.innerHTML = `Para <strong>${prof} m</strong> de suspensión necesitas aprox.:<br>• <strong>${manguera} m</strong> de Manguera PEAD 1" (incluye margen en superficie)<br>• <strong>${guaya} m</strong> de Guaya Inoxidable 3/16" (+3 m extra)<br>• <strong>${tirraps} a ${prof}</strong> Tirraps negros (cada 1.5 a 2 m)`;
+    }
+
+    function actualizarRecomendacion() {
+      const lugar = document.getElementById('tipoLugar').value;
+      const titulo = document.getElementById('promoTitulo');
+      const texto = document.getElementById('promoTexto');
+      const checkLabel = document.getElementById('promoCheckLabel');
+
+      if (lugar === 'Comercio / Local / Oficina') {
+        titulo.textContent = "💻 Controla tus ventas e inventario incluso sin luz";
+        texto.textContent = "Con tu respaldo solar tu negocio no se detiene. Conoce nuestra App Web de Punto de Venta (POS) multimoneda y sistemas de Cámaras CCTV.";
+        checkLabel.textContent = "Quiero info de la App Web de Ventas (POS) y Cámaras CCTV";
+      } else if (lugar === 'Finca / Parcela / Agro') {
+        titulo.textContent = "📹 Vigila tu bomba solar y perímetro desde tu celular";
+        texto.textContent = "Las instalaciones rurales son vulnerables. Instalamos sistemas de Cámaras de Seguridad CCTV alimentados por energía solar con monitoreo remoto.";
+        checkLabel.textContent = "Quiero cotizar Cámaras de Seguridad CCTV para mi finca";
+      } else {
+        titulo.textContent = "🛡️ Seguridad residencial 24/7 con respaldo energético";
+        texto.textContent = "Aprovecha la instalación de tu sistema solar para integrar Cámaras de Seguridad CCTV que seguirán grabando aunque falle la red eléctrica.";
+        checkLabel.textContent = "Sí, envíenme también información sobre Cámaras de Seguridad (CCTV)";
+      }
+    }
+
+    // Leer parámetros de URL (?servicio=cctv o ?consumo=...)
+    window.addEventListener('DOMContentLoaded', () => {
+      actualizarRecomendacion();
+      const params = new URLSearchParams(window.location.search);
+      const serv = params.get('servicio');
+      const consumo = params.get('consumo');
+
+      if (serv && document.getElementById(`opt-${serv}`)) {
+        seleccionarServicio(serv, document.getElementById(`opt-${serv}`));
+      }
+      if (consumo) {
+        seleccionarServicio('inversor', document.getElementById('opt-inversor'));
+        document.getElementById('cargasInversor').value = `Cálculo previo en app Watts Reales: ${consumo}`;
+      }
+    });
+
+    async function enviarWhatsApp(e) {
+      e.preventDefault();
+
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Registrando ficha y abriendo WhatsApp...</span>';
+
+      const nombre = document.getElementById('nombre').value.trim();
+      const telefonoCliente = document.getElementById('telefonoCliente').value.trim();
+      const ubicacion = document.getElementById('ubicacion').value.trim();
+      const factura = document.getElementById('factura').value.trim() || "N/A";
+      const tipoLugar = document.getElementById('tipoLugar').value;
+      const interesExtra = document.getElementById('checkInteresExtra').checked;
+      const textoExtra = document.getElementById('promoCheckLabel').textContent;
+
+      let servicioNombre = "";
+      let detalleTecnico = "";
+      let mensaje = `*SOLICITUD TÉCNICA - ARKSYSTEMS*\n`;
+      mensaje += `👤 *Cliente:* ${nombre}\n`;
+      mensaje += `📱 *Teléfono:* ${telefonoCliente}\n`;
+      mensaje += `📍 *Ubicación:* ${ubicacion} (${tipoLugar})\n`;
+
+      if (servicioActual === 'bomba') {
+        servicioNombre = "Bomba Solar Roccia";
+        const modelo = document.getElementById('modeloBomba').value.trim() || "No especificado";
+        const prof = document.getElementById('profundidadPozo').value.trim();
+        const checks = Array.from(document.querySelectorAll('.check-bomba:checked')).map(c => c.value);
+        const listaRevisada = document.getElementById('checkListaBombaRevisada').checked;
+
+        detalleTecnico = `${modalidadBombaActual} | Modelo: ${modelo}${prof ? ' | Prof: ' + prof + 'm' : ''}`;
+
+        mensaje += `🧾 *Factura Tienda:* ${factura}\n`;
+        mensaje += `💧 *Equipo:* Bomba Solar Roccia (${modelo})\n`;
+        if (prof) mensaje += `📏 *Profundidad estimada:* ${prof} m\n`;
+        mensaje += `🛠️ *Modalidad:* ${modalidadBombaActual}\n`;
+        mensaje += `✅ *Listo en sitio:* ${checks.length > 0 ? checks.join(', ') : 'Pendiente por confirmar'}\n`;
+        if (listaRevisada) mensaje += `📋 *Consumibles:* Lista de compras revisada\n`;
+      } 
+      else if (servicioActual === 'inversor') {
+        servicioNombre = "Sistema Inversor Solar";
+        const cap = document.getElementById('capacidadInversor').value;
+        const bat = document.getElementById('bancoBaterias').value;
+        const pan = document.getElementById('cantidadPaneles').value.trim() || "No especificado";
+        const techo = document.getElementById('tipoTecho').value;
+        const cargas = document.getElementById('cargasInversor').value.trim() || "No especificadas";
+
+        detalleTecnico = `${cap} | Baterías: ${bat} | Paneles: ${pan} | Techo: ${techo} | Cargas: ${cargas}`;
+
+        mensaje += `🧾 *Factura Tienda:* ${factura}\n`;
+        mensaje += `⚡ *Sistema:* ${cap} | Baterías: ${bat}\n`;
+        mensaje += `☀️ *Paneles:* ${pan} (${techo})\n`;
+        mensaje += `🔌 *Cargas a respaldar:* ${cargas}\n`;
+      } 
+      else if (servicioActual === 'cctv') {
+        servicioNombre = "Cámaras de Seguridad CCTV";
+        const cantCam = document.getElementById('cantidadCamaras').value;
+        const estadoEq = document.getElementById('estadoEquiposCctv').value;
+        const detCctv = document.getElementById('detallesCctv').value.trim() || "Sin detalles adicionales";
+        const listaCctv = document.getElementById('checkListaCctvRevisada').checked;
+
+        detalleTecnico = `${cantCam} | ${estadoEq} | ${detCctv}`;
+
+        mensaje += `📹 *Sistema CCTV:* ${cantCam}\n`;
+        mensaje += `📦 *Equipos:* ${estadoEq}\n`;
+        mensaje += `📝 *Detalles:* ${detCctv}\n`;
+        if (listaCctv) mensaje += `📋 *Materiales:* Lista de consumibles CCTV revisada\n`;
+      }
+      else if (servicioActual === 'pos') {
+        servicioNombre = "App Web Ventas (POS)";
+        const infra = document.getElementById('infraestructuraPos').value;
+        const pcs = document.getElementById('cantidadPcsPos').value;
+        const cel = document.getElementById('accesoCelularPos').value;
+        const imp = document.getElementById('impresoraPos').value;
+        const funcs = Array.from(document.querySelectorAll('.check-pos:checked')).map(c => c.value);
+
+        detalleTecnico = `${infra} | ${pcs} | Celular: ${cel} | Impresora: ${imp} | Módulos: ${funcs.join(', ')}`;
+
+        mensaje += `💻 *Software:* App Web Ventas e Inventario (POS)\n`;
+        mensaje += `🖥️ *Infraestructura:* ${infra}\n`;
+        mensaje += `🔢 *Estaciones:* ${pcs}\n`;
+        mensaje += `📱 *Acceso Móvil:* ${cel}\n`;
+        mensaje += `🧾 *Impresora:* ${imp}\n`;
+        if (funcs.length > 0) mensaje += `⚙️ *Módulos:* ${funcs.join(', ')}\n`;
+      }
+
+      const esSolar = (servicioActual === 'bomba' || servicioActual === 'inversor');
+      const ventaCruzada = (esSolar && interesExtra) ? textoExtra : "No solicitada";
+
+      if (esSolar && interesExtra) {
+        mensaje += `\n➕ *Interés Adicional:* ${textoExtra}\n`;
+      }
+      if (esSolar) {
+        mensaje += `\n_Adjunto foto de factura y serial del equipo para validación._`;
+      }
+
+      // Envío silencioso a Google Sheets
+      const webhook = ARKSYSTEMS_CONFIG.googleSheetsWebhook;
+      if (webhook && webhook.startsWith("https://")) {
+        try {
+          await fetch(webhook, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              nombre,
+              telefono: telefonoCliente,
+              ubicacion,
+              tipoLugar,
+              factura,
+              servicio: servicioNombre,
+              detalle: detalleTecnico,
+              ventaCruzada
+            })
+          });
+        } catch (err) {
+          console.error("Error guardando en Sheets:", err);
+        }
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<span>📲 Enviar Ficha Técnica a WhatsApp</span>';
+
+      const urlWhatsApp = `https://wa.me/${ARKSYSTEMS_CONFIG.telefonoWhatsApp}?text=${encodeURIComponent(mensaje)}`;
+      window.open(urlWhatsApp, '_blank');
+    }
+  </script>
+</body>
+</html>

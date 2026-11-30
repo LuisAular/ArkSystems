@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArkSystems | Ingeniería Solar, Seguridad & Soluciones Web</title>
+  <meta name="description" content="ArkSystems - Especialistas en Energía Solar, Bombeo Roccia, Redes MikroTik, Cámaras CCTV y Sistemas Web POS." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .hero-box {
+      background: linear-gradient(135deg, #131c31 0%, #0b1120 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 24px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .hero-box h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+    .hero-box h1 span { color: var(--primary); }
+    .hero-box p {
+      color: var(--muted);
+      max-width: 620px;
+      margin: 0 auto 22px;
+      font-size: 1.02rem;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .tool-banner {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14) 0%, rgba(56, 189, 248, 0.12) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .service-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .service-card .icon { font-size: 1.8rem; margin-bottom: 10px; }
+    .service-card h3 { font-size: 1.08rem; margin-bottom: 8px; color: var(--text); }
+    .service-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">⚡ Ark<span>Systems</span></a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link active">Inicio</a>
+        <a href="soporte.html" class="nav-link">Validación & Cotizar</a>
+        <a href="calculadora.html" class="nav-link">Calculadora Watts</a>
+        <a href="garantia.html" class="nav-link">Verificar Garantía</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-wide">
+    <section class="hero-box">
+      <div class="badge-auth">Tecnología • Energía Solar • Seguridad</div>
+      <h1>Soluciones Tecnológicas para <span>Empresas, Fincas y Hogares</span></h1>
+      <p>
+        Servicio técnico autorizado para validación de garantías solares, instalación de bombeo profundo Roccia, inversores híbridos, videovigilancia CCTV, redes MikroTik y sistemas web Punto de Venta (POS).
+      </p>
+      <div class="hero-actions">
+        <a href="soporte.html" class="btn btn-primary">🛠️ Solicitar Instalación / Garantía</a>
+        <a href="calculadora.html" class="btn btn-outline">⚡ Calcular Consumo (Watts Reales)</a>
+      </div>
+    </section>
+
+    <section class="tool-banner">
+      <div>
+        <strong style="color: var(--primary); font-size: 1.02rem;">¿Compraste una Bomba Solar Roccia o un Inversor?</strong>
+        <p style="font-size: 0.88rem; color: #cbd5e1; margin-top: 2px;">
+          Registra tu equipo en nuestro portal técnico para agendar supervisión remota, montaje en sitio y activar tu certificado de garantía de 30 días.
+        </p>
+      </div>
+      <a href="soporte.html" class="btn btn-primary">Ir al Portal Técnico →</a>
+    </section>
+
+    <section style="margin-bottom: 28px;">
+      <h2 style="font-size: 1.35rem; margin-bottom: 14px; text-align: center;">Nuestras Áreas de Ingeniería</h2>
+      <div class="grid-4">
+        <article class="service-card">
+          <div>
+            <div class="icon">💧</div>
+            <h3>Bombeo Solar Roccia</h3>
+            <p>Asesoría técnica por videollamada ($30) e instalación presencial ($70) con cálculo de materiales y prueba de pozo seco.</p>
+          </div>
+          <a href="soporte.html?servicio=bomba" class="btn btn-outline" style="width: 100%; font-size: 0.85rem;">Gestionar Bomba</a>
+        </article>
+
+        <article class="service-card">
+          <div>
+            <div class="icon">☀️</div>
+            <h3>Inversores 3kW / 6kW</h3>
+            <p>Instalación de sistemas de respaldo con baterías LiFePO4, arreglos fotovoltaicos, protecciones DC/AC y puesta a tierra.</p>
+          </div>
+          <a href="soporte.html?servicio=inversor" class="btn btn-outline" style="width: 100%; font-size: 0.85rem;">Cotizar Inversor</a>
+        </article>
+
+        <article class="service-card">
+          <div>
+            <div class="icon">📹</div>
+            <h3>Videovigilancia CCTV</h3>
+            <p>Cámaras tipo domo y bala HD/IP, fuentes centralizadas, cableado estructurado y visualización remota desde tu celular.</p>
+          </div>
+          <a href="soporte.html?servicio=cctv" class="btn btn-outline" style="width: 100%; font-size: 0.85rem;">Cotizar Cámaras</a>
+        </article>
+
+        <article class="service-card">
+          <div>
+            <div class="icon">💻</div>
+            <h3>App Web Ventas (POS)</h3>
+            <p>Software de inventario, facturación multimoneda, tickets térmicos 80mm y control remoto desde celular o PC.</p>
+          </div>
+          <a href="soporte.html?servicio=pos" class="btn btn-outline" style="width: 100%; font-size: 0.85rem;">Cotizar Software</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="card" style="text-align: center;">
+      <h3 style="margin-bottom: 8px;">¿Por qué trabajar con ArkSystems?</h3>
+      <p style="color: var(--muted); font-size: 0.92rem; max-width: 660px; margin: 0 auto 16px;">
+        Combinamos ingeniería eléctrica, telecomunicaciones (MikroTik) y desarrollo de software a medida para entregar proyectos limpios, seguros y con respaldo verificable.
+      </p>
+      <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; font-size: 0.9rem;">
+        <span>📞 <strong>+58 412-9792271</strong></span>
+        <span>📧 <strong>luis.jose.22@gmail.com</strong></span>
+        <span>📍 <strong>Ciudad Bolívar, Venezuela</strong></span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 <strong>ArkSystems</strong> — Ingeniería & Soluciones Tecnológicas.</p>
+  </footer>
+</body>
+</html>

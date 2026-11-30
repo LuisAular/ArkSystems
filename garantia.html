@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArkSystems | Certificados y Validación de Garantía (30 Días)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .cert-ticket {
+      background: linear-gradient(135deg, #0f172a 0%, #131c31 100%);
+      border: 2px solid var(--success);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 16px;
+      text-align: center;
+    }
+    .code-display {
+      font-family: monospace;
+      font-size: 1.35rem;
+      font-weight: 800;
+      background: #0b1120;
+      color: var(--primary);
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px dashed var(--primary);
+      margin: 12px 0;
+      letter-spacing: 1px;
+      word-break: break-all;
+    }
+    .status-valid {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--success);
+      color: #a7f3d0;
+      padding: 16px;
+      border-radius: 10px;
+      margin-top: 14px;
+    }
+    .status-expired {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      padding: 16px;
+      border-radius: 10px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">⚡ Ark<span>Systems</span></a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Inicio</a>
+        <a href="soporte.html" class="nav-link">Validación & Cotizar</a>
+        <a href="calculadora.html" class="nav-link">Calculadora Watts</a>
+        <a href="garantia.html" class="nav-link active">Verificar Garantía</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="badge-auth">Sistema Verificado en la Nube</div>
+    <h1>Garantía <span>TuZonaImport</span></h1>
+    <p>Consulta la autenticidad y vigencia (30 días) de tu certificado de supervisión o instalación técnica.</p>
+  </div>
+
+  <div class="container">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabVerificar" onclick="cambiarTab('verificar')">🔍 Verificar Código (Tienda / Cliente)</button>
+      <button type="button" class="tab-btn" id="tabEmitir" onclick="cambiarTab('emitir')">🔐 Emitir Certificado (Uso Técnico)</button>
+    </div>
+
+    <!-- PESTAÑA 1: VERIFICADOR PÚBLICO -->
+    <div class="card" id="vistaVerificar">
+      <div class="step-title">
+        <span class="step-num">✓</span>
+        Consultar Vigencia de Garantía (30 Días)
+      </div>
+      <p style="font-size: 0.88rem; color: var(--muted); margin-bottom: 14px;">
+        Ingresa el código entregado por ArkSystems tras completar la asesoría remota o instalación en sitio. El sistema valida su firma SHA-256 y estado activo en nuestro registro oficial.
+      </p>
+
+      <div class="form-group">
+        <label for="codigoInput">Código de Garantía ArkSystems</label>
+        <input type="text" id="codigoInput" placeholder="Ej. ARK-BOM-8F2A-20261129-K9P1M4" style="text-transform: uppercase; font-family: monospace;" />
+      </div>
+
+      <button type="button" id="btnVerificar" class="btn btn-primary" style="width: 100%;" onclick="verificarCodigo()">
+        Validar Autenticidad y Días Restantes
+      </button>
+
+      <div id="resultadoVerificacion"></div>
+    </div>
+
+    <!-- PESTAÑA 2: EMISIÓN AUTENTICADA CONTRA SERVIDOR GOOGLE -->
+    <div class="card hidden" id="vistaEmitir">
+      <div class="step-title">
+        <span class="step-num">⚙</span>
+        Emisión de Certificado Oficial (Solo Técnico Autorizado)
+      </div>
+      <div class="alert-box">
+        <strong>Seguridad Activa:</strong> Es requerida La clave maestra para generacion de Certificados.
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="genClave">Clave Maestra del Técnico *</label>
+          <input type="password" id="genClave" placeholder="Ingresa tu clave maestra secreta" />
+        </div>
+        <div class="form-group">
+          <label for="genTipo">Servicio Aprobado *</label>
+          <select id="genTipo">
+            <option value="BOM">Bomba Solar Roccia (BOM)</option>
+            <option value="INV">Inversor Solar 3kW/6kW (INV)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="genFactura">N° de Factura de Tienda *</label>
+          <input type="text" id="genFactura" placeholder="Ej. FAC-00458" />
+        </div>
+        <div class="form-group">
+          <label for="genCliente">Nombre del Cliente *</label>
+          <input type="text" id="genCliente" placeholder="Ej. Carlos Mendoza" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="genEquipo">Modelo / Detalle del Equipo Aprobado</label>
+        <input type="text" id="genEquipo" placeholder="Ej. Bomba Roccia 1HP 750W / Inversor 6kW" />
+      </div>
+
+      <button type="button" id="btnEmitir" class="btn btn-primary" style="width: 100%;" onclick="emitirCertificado()">
+        🔐 Firmar y Registrar Certificado (30 Días)
+      </button>
+
+      <div id="resultadoEmision"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 <strong>ArkSystems</strong> — Verificación de Aval Técnico.</p>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script>
+    function cambiarTab(tab) {
+      document.getElementById('tabVerificar').classList.toggle('active', tab === 'verificar');
+      document.getElementById('tabEmitir').classList.toggle('active', tab === 'emitir');
+      document.getElementById('vistaVerificar').classList.toggle('hidden', tab !== 'verificar');
+      document.getElementById('vistaEmitir').classList.toggle('hidden', tab !== 'emitir');
+    }
+
+    async function emitirCertificado() {
+      const webhook = ARKSYSTEMS_CONFIG.googleSheetsWebhook;
+      if (!webhook || !webhook.startsWith("https://")) {
+        alert("Primero configura la URL de tu Google Apps Script en js/config.js");
+        return;
+      }
+
+      const claveMaestra = document.getElementById('genClave').value.trim();
+      const tipo = document.getElementById('genTipo').value;
+      const factura = document.getElementById('genFactura').value.trim();
+      const cliente = document.getElementById('genCliente').value.trim();
+      const equipo = document.getElementById('genEquipo').value.trim();
+
+      if (!claveMaestra || !factura || !cliente) {
+        alert("Completa la clave maestra, el número de factura y el nombre del cliente.");
+        return;
+      }
+
+      const btn = document.getElementById('btnEmitir');
+      const box = document.getElementById('resultadoEmision');
+      btn.disabled = true;
+      btn.textContent = "⏳ Autenticando y firmando en Google Sheets...";
+      box.innerHTML = "";
+
+      try {
+        const resp = await fetch(webhook, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "emitir",
+            claveMaestra,
+            tipo,
+            factura,
+            cliente,
+            equipo
+          })
+        });
+
+        const data = await resp.json();
+
+        if (data.status !== "success") {
+          box.innerHTML = `<div class="status-expired">🚫 <strong>${data.message}</strong></div>`;
+        } else {
+          const urlVerificacion = `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(data.codigo)}`;
+          const msgCliente = `*CERTIFICADO DE GARANTÍA TÉCNICA - ARKSYSTEMS*
+✅ *Estado:* APROBADO
+👤 *Cliente:* ${data.cliente}
+🧾 *Factura:* ${data.factura}
+🔑 *Código de Validación:* ${data.codigo}
+📅 *Vigencia:* 30 días (hasta ${data.fechaVencimiento})
+
+Verifica este certificado en línea aquí:
+${urlVerificacion}`;
+
+          box.innerHTML = `
+            <div class="cert-ticket">
+              <strong style="color: var(--success);">✅ CERTIFICADO FIRMADO Y REGISTRADO EN SHEETS</strong>
+              <div class="code-display">${data.codigo}</div>
+              <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">
+                Válido por <strong>30 días</strong> (desde ${data.fechaEmision} hasta ${data.fechaVencimiento}).
+              </p>
+              <a href="https://wa.me/?text=${encodeURIComponent(msgCliente)}" target="_blank" class="btn-whatsapp" style="text-decoration:none;">
+                📲 Enviar Código y Enlace al Cliente / Tienda
+              </a>
+            </div>
+          `;
+        }
+      } catch (err) {
+        box.innerHTML = `<div class="status-expired">❌ Error de conexión con el servidor de validación. Verifica tu conexión o la URL del script.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔐 Firmar y Registrar Certificado (30 Días)";
+      }
+    }
+
+    async function verificarCodigo() {
+      const webhook = ARKSYSTEMS_CONFIG.googleSheetsWebhook;
+      if (!webhook || !webhook.startsWith("https://")) {
+        alert("Primero configura la URL de tu Google Apps Script en js/config.js");
+        return;
+      }
+
+      const codigo = document.getElementById('codigoInput').value.trim().toUpperCase();
+      if (!codigo) {
+        alert("Ingresa un código para consultar.");
+        return;
+      }
+
+      const btn = document.getElementById('btnVerificar');
+      const box = document.getElementById('resultadoVerificacion');
+      btn.disabled = true;
+      btn.textContent = "⏳ Consultando base de datos oficial...";
+      box.innerHTML = "";
+
+      try {
+        const resp = await fetch(webhook, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "verificar",
+            codigo
+          })
+        });
+
+        const data = await resp.json();
+
+        if (data.status === "valid") {
+          box.innerHTML = `
+            <div class="status-valid">
+              <h3 style="margin-bottom: 6px;">✅ CERTIFICADO AUTÉNTICO Y VIGENTE</h3>
+              <p><strong>Servicio Aprobado:</strong> ${data.servicio}</p>
+              <p><strong>Cliente:</strong> ${data.cliente}</p>
+              <p><strong>Factura Asociada:</strong> ${data.factura}</p>
+              ${data.equipo ? `<p><strong>Equipo:</strong> ${data.equipo}</p>` : ""}
+              <p><strong>Fecha de Aprobación:</strong> ${data.fechaEmision}</p>
+              <p><strong>Cobertura Restante:</strong> ${data.diasRestantes} días vigentes (vence el ${data.fechaVencimiento})</p>
+            </div>
+          `;
+        } else if (data.status === "expired") {
+          box.innerHTML = `
+            <div class="status-expired">
+              <h3 style="margin-bottom: 6px;">⏳ CERTIFICADO AUTÉNTICO PERO VENCIDO</h3>
+              <p>El aval técnico de 30 días para la factura <strong>${data.factura}</strong> (${data.servicio}) finalizó el <strong>${data.fechaVencimiento}</strong>.</p>
+            </div>
+          `;
+        } else if (data.status === "revoked") {
+          box.innerHTML = `
+            <div class="status-expired">
+              <h3 style="margin-bottom: 6px;">🚫 CERTIFICADO ANULADO / REVOCADO</h3>
+              <p>${data.message}</p>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `<div class="status-expired">❌ <strong>${data.message || "Código no válido."}</strong></div>`;
+        }
+      } catch (err) {
+        box.innerHTML = `<div class="status-expired">❌ No se pudo conectar con el servidor de validación. Intenta nuevamente.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Validar Autenticidad y Días Restantes";
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const codeParam = new URLSearchParams(window.location.search).get('code');
+      if (codeParam) {
+        document.getElementById('codigoInput').value = codeParam;
+        verificarCodigo();
+      }
+    });
+  </script>
+</body>
+</html>
